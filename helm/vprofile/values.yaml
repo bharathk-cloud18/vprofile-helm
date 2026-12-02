@@ -1,0 +1,53 @@
+app:
+  image: vprocontainers/vprofileapp
+  tag: latest
+  replicas: 1
+  containerPort: 8080
+  servicePort: 8080
+
+db:
+  image: vprocontainers/vprofiledb
+  tag: latest
+  replicas: 1
+  containerPort: 3306
+  servicePort: 3306
+  storageClass: gp2
+  storageSize: 3Gi
+
+memcached:
+  image: memcached
+  tag: latest
+  replicas: 1
+  containerPort: 11211
+  servicePort: 11211
+
+rabbitmq:
+  image: rabbitmq
+  tag: latest
+  replicas: 1
+  containerPort: 5672
+  servicePort: 5672
+  defaultUser: guest
+
+initcontainers:
+  image: busybox
+  tag: latest
+  waitForDbCommand: until nslookup vprodb.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for mydb; sleep 2; done;
+  waitForMemcachedCommand: until nslookup vprocache01.$(cat /var/run/secrets/kubernetes.io/serviceaccount/namespace).svc.cluster.local; do echo waiting for memcached; sleep 2; done;
+  dbCleanupCommand: rm -rf /var/lib/mysql/lost+found
+
+ingress:
+  enabled: true
+  host: ec2-15-228-200-132.sa-east-1.compute.amazonaws.com
+  servicePort: 8080
+
+secrets:
+  dbPassword: vprodbpass
+  rabbitmqPassword: guest
+
+dockerregistry:
+  enabled: false
+  server: ""
+  username: ""
+  password: ""
+  email: ""
