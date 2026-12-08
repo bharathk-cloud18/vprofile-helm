@@ -33,7 +33,7 @@ initcontainers:
   dbCleanupCommand: rm -rf /var/lib/mysql/lost+found
 ingress:
   enabled: true
-  host: ec2-15-228-200-132.sa-east-1.compute.amazonaws.com
+  host: k8s-vprofile-vproingr-72d2b72209-1044841278.sa-east-1.elb.amazonaws.com 
   servicePort: 8080
 secrets:
   dbPassword: vprodbpass
